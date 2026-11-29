@@ -511,9 +511,10 @@ function applyScene(s){
   setMode('fwd');
 }
 document.body.dataset.mode = 'fwd';
-['critDim','distance','pitch','lensCustom','n50d','n50r','n50i'].forEach(id => {
+['critDim','distance','pitch','lensCustom','n50d','n50r','n50i','level'].forEach(id => {
   $(id).addEventListener('input', calc);
 });
+$('level').addEventListener('change', calc);
 calc();
 </script>
 </body>
