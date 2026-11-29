@@ -414,7 +414,7 @@ function calc(){
   if (!(dim > 0) || !(ifov > 0)) return;
 
   $('rIfov').innerHTML = ifov.toFixed(3) + ' <small>mrad</small>';
-  $('rFov').textContent = 'HFOV ≈ ' + (ifov * getHpix() / 1000).toFixed(2) + '° (' + getHpix() + ' × ' + ifov.toFixed(2) + ' mrad)';
+  $('rFov').textContent = 'HFOV ≈ ' + (ifov * getHpix() / 1000 * 180 / Math.PI).toFixed(2) + '° (' + getHpix() + ' × ' + ifov.toFixed(2) + ' mrad)';
 
   const mode = document.body.dataset.mode || 'fwd';
 
