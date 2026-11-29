@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thermal Camera DRI Range Calculator — Johnson Criteria (Detection / Recognition / Identification)</title>
+<meta name="description" content="Free online calculator for thermal imager DRI ranges using the Johnson criteria. Compute IFOV from pixel pitch and focal length, line pairs on target, and Detection / Recognition / Identification distances with presets for fire watch, perimeter and vehicle scenarios.">
+<meta name="keywords" content="thermal camera DRI calculator, Johnson criteria, detection recognition identification, IFOV calculator, thermal imaging range, fire detection camera range">
+<link rel="canonical" href="https://xiaokeni2.github.io/thermal-camera-dri-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Thermal Camera DRI Range Calculator — Johnson Criteria">
+<meta property="og:description" content="Compute Detection / Recognition / Identification ranges of a thermal camera from pixel pitch, focal length and target critical dimension using the Johnson criteria. Free, client-side, no install.">
+<meta property="og:url" content="https://xiaokeni2.github.io/thermal-camera-dri-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Thermal Camera DRI Range Calculator — Johnson Criteria">
+<meta name="twitter:description" content="IFOV, line pairs on target and DRI range calculator for thermal imaging engineers. Free web tool.">
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --border:#30363d;
+  --txt:#e6edf3; --muted:#8b949e; --accent:#ff8c3a; --accent2:#ffb347;
+  --ok:#3fb950; --warn:#d29922; --bad:#f85149; --link:#7fb3ff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55;font-size:15px}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+header{padding:34px 0 10px;border-bottom:1px solid var(--border)}
+header h1{font-size:27px;line-height:1.25;letter-spacing:-.3px}
+header h1 .hot{color:var(--accent)}
+header p.sub{color:var(--muted);margin-top:8px;font-size:14.5px;max-width:760px}
+.badge-row{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:12px;color:var(--accent2);border:1px solid #5a3a1e;background:#2a1a0d;border-radius:20px;padding:3px 12px}
+main{padding:20px 0 10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:22px 24px;margin-bottom:20px}
+.card h2{font-size:18px;margin-bottom:4px}
+.card h2 .step{color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-right:6px}
+.card p.note{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+.scene-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.scene-btn{background:var(--panel2);color:var(--txt);border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-size:13.5px;cursor:pointer;text-align:left;flex:1 1 240px;transition:border-color .15s,background .15s}
+.scene-btn:hover{border-color:var(--accent);background:#241a10}
+.scene-btn b{display:block;color:var(--accent2);font-size:13.5px;margin-bottom:2px}
+.scene-btn span{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 18px}
+label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+label small{text-transform:none;letter-spacing:0;color:#6e7681}
+select,input[type=number],input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--txt);padding:9px 12px;font-size:14.5px;font-family:inherit}
+select:focus,input:focus{outline:none;border-color:var(--accent)}
+.unit-note{font-size:12px;color:var(--muted);margin-top:4px}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12.5px;color:var(--accent2);background:#2a1a0d;border:1px solid #5a3a1e;border-radius:16px;padding:4px 12px;cursor:pointer}
+.chip:hover{background:#3a2510}
+.mode-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:18px;width:max-content}
+.mode-tab{padding:8px 18px;font-size:13.5px;background:var(--panel2);color:var(--muted);cursor:pointer;border:none;font-family:inherit}
+.mode-tab.active{background:var(--accent);color:#1a0e05;font-weight:600}
+.adv-toggle{font-size:13px;color:var(--link);cursor:pointer;background:none;border:none;padding:0;font-family:inherit;text-decoration:underline}
+#advanced{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--border)}
+.atmo-row{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.atmo-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.atmo-row label{margin:0;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--txt)}
+#atmoSel{width:auto;min-width:220px;display:none}
+.results{margin-top:6px}
+.res-hero{display:flex;gap:24px;align-items:stretch;flex-wrap:wrap}
+.res-block{flex:1 1 220px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.res-block .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.res-block .val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:26px;font-weight:700;color:var(--accent2)}
+.res-block .val small{font-size:14px;color:var(--muted);font-weight:400}
+.level-badge{display:inline-block;font-size:15px;font-weight:700;padding:6px 16px;border-radius:8px;margin-top:6px}
+.lv-none{background:#3d1418;color:var(--bad);border:1px solid #6e2228}
+.lv-det{background:#132a1a;color:var(--ok);border:1px solid #1d5c35}
+.lv-rec{background:#2a2208;color:#f0c000;border:1px solid #6e5a10}
+.lv-id{background:#0d2645;color:#6cb6ff;border:1px solid #1d4a7a}
+.chart-wrap{margin-top:18px}
+.chart-title{font-size:13px;color:var(--muted);margin-bottom:10px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bar-label{width:118px;font-size:13px;color:var(--muted);flex-shrink:0}
+.bar-track{flex:1;background:var(--panel2);border-radius:6px;height:26px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{height:100%;border-radius:5px 0 0 5px;display:flex;align-items:center;min-width:2px;transition:width .4s ease}
+.bar-fill.b-det{background:linear-gradient(90deg,#1d5c35,#3fb950)}
+.bar-fill.b-rec{background:linear-gradient(90deg,#6e5a10,#f0c000)}
+.bar-fill.b-id{background:linear-gradient(90deg,#1d4a7a,#6cb6ff)}
+.bar-val{position:absolute;right:8px;top:0;height:100%;display:flex;align-items:center;font-size:12px;font-family:ui-monospace,monospace;color:var(--txt)}
+.dist-marker{position:absolute;top:-2px;bottom:-2px;width:2px;background:#ff5c5c;z-index:2}
+.dist-marker::after{content:"▲";position:absolute;top:-14px;left:-6px;font-size:9px;color:#ff5c5c}
+.formula-box{background:#10141b;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#c9d1d9;overflow-x:auto;margin:12px 0}
+.formula-box .cm{color:#6e7681}
+.faq-item{border-bottom:1px solid var(--border);padding:6px 0}
+.faq-item:last-child{border-bottom:none}
+.faq-item summary{cursor:pointer;font-size:14.5px;font-weight:600;padding:10px 0;color:var(--txt)}
+.faq-item summary:hover{color:var(--accent2)}
+.faq-item p{color:var(--muted);font-size:13.5px;padding:0 4px 12px}
+.disclaimer{font-size:12px;color:#6e7681;border-top:1px dashed var(--border);margin-top:16px;padding-top:12px}
+footer{border-top:1px solid var(--border);margin-top:26px;padding:22px 0 34px;font-size:13px;color:var(--muted)}
+footer a{color:var(--link);text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media(max-width:680px){.grid,.grid3{grid-template-columns:1fr}.res-hero{gap:12px}header h1{font-size:22px}}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<header>
+  <h1>Thermal Camera <span class="hot">DRI Range</span> Calculator</h1>
+  <p class="sub">Compute the Detection / Recognition / Identification (DRI) range of a thermal imager with the <b>Johnson criteria</b> — from pixel pitch, focal length and target critical dimension. Forward mode judges the performance level at a given distance; reverse mode solves the maximum range for a target level.</p>
+  <div class="badge-row">
+    <span class="badge">Johnson Criteria</span>
+    <span class="badge">IFOV / Line Pairs on Target</span>
+    <span class="badge">100% Client-Side</span>
+    <span class="badge">No Install</span>
+  </div>
+</header>
+<main>
+
+<div class="card">
+  <h2><span class="step">01</span>Scene Presets</h2>
+  <p class="note">One click fills all parameters below with a typical field scenario.</p>
+  <div class="scene-row">
+    <button class="scene-btn" onclick="applyScene('fire')" type="button">
+      <b>🔥 Forest Fire Watchtower</b>
+      <span>Fire plume 1 m · 100 mm lens · 640×512 @ 12 µm · range 3000 m</span>
+    </button>
+    <button class="scene-btn" onclick="applyScene('perimeter')" type="button">
+      <b>🚧 Perimeter Intrusion</b>
+      <span>Human target 0.5 m · 35 mm lens · 640×512 @ 12 µm · range 100 m</span>
+    </button>
+    <button class="scene-btn" onclick="applyScene('vehicle')" type="button">
+      <b>🚚 Vehicle Gate Recognition</b>
+      <span>Vehicle 2.3 m · 50 mm lens · 640×512 @ 12 µm · range 600 m</span>
+    </button>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="step">02</span>Parameters</h2>
+  <p class="note">All math runs locally in your browser. Nothing is uploaded.</p>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tabFwd" onclick="setMode('fwd')" type="button">Forward: Range → Level</button>
+    <button class="mode-tab" id="tabRev" onclick="setMode('rev')" type="button">Reverse: Level → Range</button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <label for="critDim">Target critical dimension (m) <small>— largest minimum dimension of the target</small></label>
+      <input type="number" id="critDim" value="1" step="0.1" min="0.01">
+      <div class="chip-row">
+        <span class="chip" onclick="setDim(0.3)">Drone 0.3 m</span>
+        <span class="chip" onclick="setDim(0.5)">Human 0.5 m</span>
+        <span class="chip" onclick="setDim(1)">Fire plume 1 m</span>
+        <span class="chip" onclick="setDim(2.3)">Vehicle 2.3 m</span>
+      </div>
+    </div>
+    <div>
+      <label for="detector">Thermal detector</label>
+      <select id="detector" onchange="onDetectorChange()">
+        <option value="12" data-res="640" selected>640×512 @ 12 µm pitch</option>
+        <option value="15" data-res="640">640×512 @ 15 µm pitch</option>
+        <option value="12" data-res="1280">1280×1024 @ 12 µm pitch</option>
+        <option value="custom">Custom pitch…</option>
+      </select>
+      <div id="pitchWrap" style="display:none;margin-top:8px">
+        <label for="pitch">Pixel pitch (µm)</label>
+        <input type="number" id="pitch" value="12" step="0.1" min="1">
+      </div>
+    </div>
+    <div>
+      <label for="lens">Lens focal length (mm)</label>
+      <select id="lens" onchange="onLensChange()">
+        <option value="25">25 mm</option>
+        <option value="35">35 mm</option>
+        <option value="50">50 mm</option>
+        <option value="75">75 mm</option>
+        <option value="100" selected>100 mm</option>
+        <option value="custom">Custom…</option>
+      </select>
+      <div id="lensWrap" style="display:none;margin-top:8px">
+        <label for="lensCustom">Focal length (mm)</label>
+        <input type="number" id="lensCustom" value="100" step="1" min="1">
+      </div>
+    </div>
+    <div>
+      <label for="distance" id="distLabel">Target range (m)</label>
+      <input type="number" id="distance" value="3000" step="10" min="1">
+      <div id="revWrap" style="display:none">
+        <label for="level">Target performance level</label>
+        <select id="level">
+          <option value="2">Detection (N50 = 2)</option>
+          <option value="4" selected>Recognition (N50 = 4)</option>
+          <option value="8">Identification (N50 = 8)</option>
+        </select>
+        <p class="unit-note">Follows the N50 thresholds set in Advanced.</p>
+      </div>
+    </div>
+  </div>
+
+  <p style="margin-top:14px"><button class="adv-toggle" onclick="toggleAdv()" type="button">Advanced: Johnson N50 thresholds, atmospheric attenuation ▾</button></p>
+  <div id="advanced">
+    <div class="grid3">
+      <div>
+        <label for="n50d">N50 Detection <small>(cycles)</small></label>
+        <input type="number" id="n50d" value="2" step="0.5" min="0.5">
+      </div>
+      <div>
+        <label for="n50r">N50 Recognition <small>(cycles)</small></label>
+        <input type="number" id="n50r" value="4" step="0.5" min="0.5">
+      </div>
+      <div>
+        <label for="n50i">N50 Identification <small>(cycles)</small></label>
+        <input type="number" id="n50i" value="8" step="0.5" min="0.5">
+      </div>
+    </div>
+    <p class="unit-note" style="margin-top:8px">Classic Johnson 50%-probability values are 2 / 4 / 8 cycles-on-target. Field studies sometimes use 1 / 3 / 6–8; adjust to your doctrine.</p>
+    <div class="atmo-row">
+      <input type="checkbox" id="atmoChk" onchange="onAtmoToggle()">
+      <label for="atmoChk">Apply simplified atmospheric attenuation</label>
+      <select id="atmoSel" onchange="calc()">
+        <option value="0.05">Clear air (σ ≈ 0.05 km⁻¹)</option>
+        <option value="0.2">Haze (σ ≈ 0.2 km⁻¹)</option>
+        <option value="0.5">Light fog / smoke (σ ≈ 0.5 km⁻¹)</option>
+      </select>
+    </div>
+    <p class="unit-note" style="margin-top:8px">⚠ Simplified model: transmission τ = e<sup>−σR</sup> scales the achievable line pairs by contrast loss only. It ignores NETD, bandwidth, target ΔT and turbulence — treat results as optimistic first-pass estimates, not predictions.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="step">03</span>Results</h2>
+  <div class="results">
+    <div class="res-hero">
+      <div class="res-block">
+        <div class="lbl">IFOV (instantaneous FOV)</div>
+        <div class="val" id="rIfov">— <small>mrad</small></div>
+        <div class="unit-note" id="rFov">HFOV —</div>
+      </div>
+      <div class="res-block">
+        <div class="lbl">Line pairs on target (N)</div>
+        <div class="val" id="rN">—</div>
+        <div class="unit-note" id="rTau">τ = —</div>
+      </div>
+      <div class="res-block" id="levelBlock">
+        <div class="lbl">Performance at range</div>
+        <div><span class="level-badge lv-none" id="rLevel">—</span></div>
+        <div class="unit-note" id="rLevelNote"></div>
+      </div>
+      <div class="res-block" id="rangeBlock" style="display:none">
+        <div class="lbl">Maximum range</div>
+        <div class="val" id="rMaxRange">— <small>m</small></div>
+        <div class="unit-note" id="rMaxNote"></div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">DRI ranges for the current configuration — bar length = range; red marker = your input range (forward mode)</div>
+      <div class="bar-row">
+        <div class="bar-label">Detection (N50=2)</div>
+        <div class="bar-track"><div class="bar-fill b-det" id="barD" style="width:0%"></div><div class="dist-marker" id="mkD" style="display:none"></div><div class="bar-val" id="valD">—</div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Recognition (N50=4)</div>
+        <div class="bar-track"><div class="bar-fill b-rec" id="barR" style="width:0%"></div><div class="dist-marker" id="mkR" style="display:none"></div><div class="bar-val" id="valR">—</div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Identification (N50=8)</div>
+        <div class="bar-track"><div class="bar-fill b-id" id="barI" style="width:0%"></div><div class="dist-marker" id="mkI" style="display:none"></div><div class="bar-val" id="valI">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="step">04</span>How the Calculation Works</h2>
+  <p class="note">The Johnson criteria (also called the TV-lines-on-target or cycle-per-critical-dimension model) links sensor resolution to task performance probability.</p>
+  <div class="formula-box">
+    IFOV = pixel pitch (µm) / focal length (mm)  <span class="cm">→ mrad per pixel</span><br>
+    N = critical dimension × 1000 / (range × IFOV × 2)  <span class="cm">→ line pairs on target</span><br>
+    Level: N ≥ 8 Identification · N ≥ 4 Recognition · N ≥ 2 Detection
+  </div>
+  <p style="color:var(--muted);font-size:13.5px">One line pair requires two pixels, so a target subtends <b>N cycles</b> when its critical dimension covers 2·N pixel footprints. Johnson measured 50% task-success probabilities at N50 ≈ 2 (detect an object exists), ≈ 4 (classify its type) and ≈ 8 (identify specifics); higher probability or harder tasks need more cycles. Detector arrays matter only through IFOV — a 640×512 @ 12 µm sensor with a 100 mm lens has IFOV = 12/100 = 0.12 mrad and a horizontal FOV of 640 × 0.12 mrad ≈ 4.4°.</p>
+  <p style="color:var(--muted);font-size:13.5px;margin-top:8px">Range claims should always be tied to a target size and task: “detect a 1 m fire plume” and “identify a 0.5 m human” can differ by an order of magnitude on the same camera.</p>
+</div>
+
+<div class="card">
+  <h2><span class="step">05</span>FAQ</h2>
+  <details class="faq-item" open>
+    <summary>What is the Johnson criteria in thermal imaging?</summary>
+    <p>A perception model from John Johnson's 1958 work that rates imager performance by counting resolvable line pairs across a target's critical dimension: ≈2 cycles for 50% detection probability, ≈4 for recognition and ≈8 for identification. It remains the basis of most military and civilian DRI range specifications (NVTherm/FLIR92 lineage).</p>
+  </details>
+  <details class="faq-item">
+    <summary>Why does one line pair need two pixels?</summary>
+    <p>A line pair is one bright bar plus one dark bar (one cycle of a bar target). The sampling theorem requires at least two detector samples per cycle to represent it — the Nyquist limit. That is why the formula divides the target angular size by 2 × IFOV.</p>
+  </details>
+  <details class="faq-item">
+    <summary>Which critical dimension should I use for a fire?</summary>
+    <p>Use the smallest dimension you must resolve, not the total flame height: a smoke column reads as a large blob (easy), while the heat spot of an early ignition may be only 0.5–1 m across. Watchtower fire-alert ranges quoted by vendors (3–18 km) implicitly assume plume clusters of several metres and stronger ΔT than a human target.</p>
+  </details>
+  <details class="faq-item">
+    <summary>How does atmospheric attenuation change the range?</summary>
+    <p>LWIR transmission τ = e<sup>−σR</sup> reduces target contrast with distance; haze (σ ≈ 0.2 km⁻¹) costs ~18% contrast per kilometre, light fog or smoke (σ ≈ 0.5 km⁻¹) ~39%. The tool's simplified switch scales achievable line pairs by τ — a conservative direction for haze but still optimistic versus full sensor models that include NETD and target ΔT.</p>
+  </details>
+  <details class="faq-item">
+    <summary>Is this calculator enough for a procurement decision?</summary>
+    <p>No. It is a first-pass engineering estimate that ignores NETD, lens f-number, MTF, display, vibration and the observer chain. Use it to sanity-check vendor range claims and compare configurations, then require field-trial evidence (or pilot-site statistics) for the exact fire class, weather and geometry of your site.</p>
+  </details>
+</div>
+
+</main>
+<footer>
+  <p><b>Related content:</b> <a href="https://auto.bridza.com/guides/forest-fire-detection-thermal-camera.html">Forest Fire Detection with Thermal Cameras — Dual-Spectrum Guide</a> · <a href="https://auto.bridza.com/">BRIDZA — Industrial Automation Sourcing from China</a></p>
+  <p style="margin-top:8px">More free engineering tools: <a href="https://xiaokeni2.github.io/clock-tree-jitter-budget-calculator/">Clock Tree Jitter Budget Calculator</a></p>
+  <p style="margin-top:8px">© BRIDZA · Johnson-criteria estimates for first-pass engineering use; verify all range claims with field trials. BRIDZA is an independent sourcing platform and is not an authorized representative, distributor or agent of any manufacturer referenced.</p>
+</footer>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Thermal Camera DRI Range Calculator",
+      "url": "https://xiaokeni2.github.io/thermal-camera-dri-calculator/",
+      "applicationCategory": "EngineeringApplication",
+      "operatingSystem": "Web browser",
+      "description": "Computes Detection, Recognition and Identification ranges of a thermal camera using the Johnson criteria, from pixel pitch, focal length and target critical dimension.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@type": "Organization", "name": "BRIDZA", "url": "https://auto.bridza.com/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the Johnson criteria in thermal imaging?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A perception model that rates imager performance by counting resolvable line pairs across a target's critical dimension: about 2 cycles for 50% detection probability, 4 for recognition and 8 for identification. It remains the basis of most DRI range specifications." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does one line pair need two pixels?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A line pair is one bright and one dark bar. The Nyquist sampling theorem requires at least two detector samples per cycle to represent it, so the formula divides the target angular size by 2 x IFOV." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which critical dimension should I use for a fire?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Use the smallest dimension you must resolve, not the total flame height. An early-ignition heat spot may be only 0.5-1 m across, while vendor fire-alert ranges of 3-18 km implicitly assume plume clusters of several metres." }
+        },
+        {
+          "@type": "Question",
+          "name": "How does atmospheric attenuation change the range?",
+          "acceptedAnswer": { "@type": "Answer", "text": "LWIR transmission tau = exp(-sigma x R) reduces target contrast with distance. Haze costs about 18% contrast per kilometre and light fog or smoke about 39%. The tool scales achievable line pairs by tau as a simplified first-pass model." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this calculator enough for a procurement decision?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. It is a first-pass engineering estimate that ignores NETD, lens f-number, MTF, display and the observer chain. Use it to sanity-check vendor range claims, then require field-trial evidence for your exact site geometry and fire class." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmtRange = m => m >= 1000 ? (m/1000).toFixed(2) + " km" : Math.round(m) + " m";
+
+function getPitch(){
+  const det = $('detector');
+  if (det.value === 'custom') return parseFloat($('pitch').value) || 12;
+  return parseFloat(det.value) || 12;
+}
+function getHpix(){
+  const opt = $('detector').selectedOptions[0];
+  return (opt && opt.dataset && opt.dataset.res) ? parseFloat(opt.dataset.res) : 640;
+}
+function getLens(){
+  if ($('lens').value === 'custom') return parseFloat($('lensCustom').value) || 100;
+  return parseFloat($('lens').value) || 100;
+}
+function getN50s(){
+  return {
+    d: parseFloat($('n50d').value) || 2,
+    r: parseFloat($('n50r').value) || 4,
+    i: parseFloat($('n50i').value) || 8
+  };
+}
+function getAtmo(){
+  return $('atmoChk').checked ? parseFloat($('atmoSel').value) : 0; // sigma, km^-1
+}
+
+/* N at range R (m): line pairs on target, with optional tau = exp(-sigma*R_km) */
+function cyclesAt(dim, R, ifov, sigma){
+  const tau = sigma > 0 ? Math.exp(-sigma * R / 1000) : 1;
+  return dim * 1000 / (R * ifov * 2) * tau;
+}
+
+/* Solve max range where cyclesAt(R) = N50. cyclesAt is monotonically decreasing for R>0. */
+function solveRange(dim, N50, ifov, sigma){
+  const f = R => cyclesAt(dim, R, ifov, sigma) - N50;
+  if (!sigma) return dim * 1000 / (N50 * ifov * 2);
+  let lo = 0.01, hi = Math.max(dim * 1000 / (N50 * ifov * 2), 1) * 50;
+  if (f(hi) > 0) return Infinity; // beyond 50x baseline even without attenuation — treat as unbounded
+  for (let k = 0; k < 200; k++){
+    const mid = (lo + hi) / 2;
+    if (f(mid) > 0) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function calc(){
+  const dim = parseFloat($('critDim').value);
+  const dist = parseFloat($('distance').value);
+  const ifov = getPitch() / getLens();           // mrad per pixel
+  const n50 = getN50s();
+  const sigma = getAtmo();
+  if (!(dim > 0) || !(ifov > 0)) return;
+
+  $('rIfov').innerHTML = ifov.toFixed(3) + ' <small>mrad</small>';
+  $('rFov').textContent = 'HFOV ≈ ' + (ifov * getHpix() / 1000).toFixed(2) + '° (' + getHpix() + ' × ' + ifov.toFixed(2) + ' mrad)';
+
+  const mode = document.body.dataset.mode || 'fwd';
+
+  /* DRI bar chart: max range per level (with attenuation if enabled) */
+  const rD = solveRange(dim, n50.d, ifov, sigma);
+  const rR = solveRange(dim, n50.r, ifov, sigma);
+  const rI = solveRange(dim, n50.i, ifov, sigma);
+  const maxRef = Math.max(rD, 1);
+  const setBar = (bar, mk, val, r) => {
+    $(bar).style.width = Math.min(100, r / maxRef * 100) + '%';
+    $(val).textContent = isFinite(r) ? fmtRange(r) : '>50 km';
+    if (mode === 'fwd' && dist > 0 && isFinite(r) && dist <= maxRef){
+      $(mk).style.display = 'block';
+      $(mk).style.left = Math.min(99.5, dist / maxRef * 100) + '%';
+    } else $(mk).style.display = 'none';
+  };
+  setBar('barD','mkD','valD', rD);
+  setBar('barR','mkR','valR', rR);
+  setBar('barI','mkI','valI', rI);
+
+  const tauTxt = sigma > 0
+    ? 'τ = e^(−σR) applied · σ = ' + sigma + ' km⁻¹'
+    : 'no attenuation applied';
+
+  if (mode === 'fwd'){
+    $('levelBlock').style.display = '';
+    $('rangeBlock').style.display = 'none';
+    if (!(dist > 0)) return;
+    const N = cyclesAt(dim, dist, ifov, sigma);
+    const tauNow = sigma > 0 ? Math.exp(-sigma * dist / 1000) : 1;
+    $('rTau').textContent = 'τ = ' + tauNow.toFixed(2) + ' at ' + fmtRange(dist) + ' · ' + tauTxt;
+    $('rN').textContent = N.toFixed(2);
+
+    const badge = $('rLevel'), note = $('rLevelNote');
+    let cls, txt;
+    if (N >= n50.i)      { cls='lv-id';  txt='Identification'; }
+    else if (N >= n50.r) { cls='lv-rec'; txt='Recognition'; }
+    else if (N >= n50.d) { cls='lv-det'; txt='Detection'; }
+    else                 { cls='lv-none'; txt='Below Detection'; }
+    badge.className = 'level-badge ' + cls;
+    badge.textContent = txt;
+    const next = N >= n50.i ? null : (N >= n50.r ? ['Identification', n50.i, rI] : (N >= n50.d ? ['Recognition', n50.r, rR] : ['Detection', n50.d, rD]));
+    note.textContent = next
+      ? 'N = ' + N.toFixed(2) + ' · need ' + next[1].toFixed(1) + ' cycles for ' + next[0] + ' → max ' + fmtRange(next[2])
+      : 'N = ' + N.toFixed(2) + ' ≥ ' + n50.i.toFixed(1) + ' cycles';
+  } else {
+    $('levelBlock').style.display = 'none';
+    $('rangeBlock').style.display = '';
+    const N50sel = parseFloat($('level').value);
+    const rMax = solveRange(dim, N50sel, ifov, sigma);
+    $('rTau').textContent = 'target N50 = ' + N50sel.toFixed(1) + ' cycles · ' + tauTxt;
+    $('rN').textContent = isFinite(rMax) ? fmtRange(rMax) : '>50 km';
+    $('rMaxRange').innerHTML = (isFinite(rMax) ? fmtRange(rMax) : '>50 km') + ' <small>max</small>';
+    $('rMaxNote').textContent = 'at ' + N50sel.toFixed(1) + ' cycles-on-target (50% probability) for a ' + dim + ' m critical dimension';
+  }
+}
+
+function setMode(m){
+  document.body.dataset.mode = m;
+  $('tabFwd').classList.toggle('active', m === 'fwd');
+  $('tabRev').classList.toggle('active', m === 'rev');
+  $('distLabel').textContent = m === 'fwd' ? 'Target range (m)' : 'Test range (m)';
+  $('revWrap').style.display = m === 'rev' ? '' : 'none';
+  $('distance').value = m === 'fwd' ? $('distance').value || 3000 : $('distance').value;
+  calc();
+}
+function setDim(v){ $('critDim').value = v; calc(); }
+function toggleAdv(){ const a = $('advanced'); a.style.display = a.style.display === 'block' ? 'none' : 'block'; }
+function onDetectorChange(){
+  $('pitchWrap').style.display = $('detector').value === 'custom' ? '' : 'none';
+  calc();
+}
+function onLensChange(){
+  $('lensWrap').style.display = $('lens').value === 'custom' ? '' : 'none';
+  calc();
+}
+function onAtmoToggle(){
+  $('atmoSel').style.display = $('atmoChk').checked ? '' : 'none';
+  calc();
+}
+function applyScene(s){
+  const det = $('detector');
+  if (s === 'fire'){
+    $('critDim').value = 1; $('lens').value = '100'; $('distance').value = 3000;
+    det.value = '12'; [...det.options].find(o => o.value === '12' && o.dataset.res === '640').selected = true;
+  } else if (s === 'perimeter'){
+    $('critDim').value = 0.5; $('lens').value = '35'; $('distance').value = 100;
+    [...det.options].find(o => o.value === '12' && o.dataset.res === '640').selected = true;
+  } else if (s === 'vehicle'){
+    $('critDim').value = 2.3; $('lens').value = '50'; $('distance').value = 600;
+    [...det.options].find(o => o.value === '12' && o.dataset.res === '640').selected = true;
+  }
+  $('pitchWrap').style.display = 'none'; $('lensWrap').style.display = 'none';
+  setMode('fwd');
+}
+document.body.dataset.mode = 'fwd';
+['critDim','distance','pitch','lensCustom','n50d','n50r','n50i'].forEach(id => {
+  $(id).addEventListener('input', calc);
+});
+calc();
+</script>
+</body>
+</html>
